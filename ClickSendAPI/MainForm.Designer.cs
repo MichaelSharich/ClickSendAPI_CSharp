@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             this.TBResultsBox = new System.Windows.Forms.ListBox();
-            this.tabControl1 = new System.Windows.Forms.TabControl();
+            this.FailureReportTab = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.btnChangeCredentials = new System.Windows.Forms.Button();
             this.label29 = new System.Windows.Forms.Label();
@@ -135,16 +135,33 @@
             this.btnSelectCSV = new System.Windows.Forms.Button();
             this.btnSubUpload = new System.Windows.Forms.Button();
             this.tabPage8 = new System.Windows.Forms.TabPage();
+            this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.ContactCSV = new System.Windows.Forms.Button();
             this.AutoContactLists = new System.Windows.Forms.Button();
+            this.listBox1 = new System.Windows.Forms.ListBox();
             this.label39 = new System.Windows.Forms.Label();
             this.LBContactLists = new System.Windows.Forms.ListBox();
             this.button3 = new System.Windows.Forms.Button();
             this.label32 = new System.Windows.Forms.Label();
             this.TBContactListName = new System.Windows.Forms.TextBox();
             this.CreateContactList = new System.Windows.Forms.Button();
-            this.ContactCSV = new System.Windows.Forms.Button();
+            this.OutOutTab = new System.Windows.Forms.TabPage();
+            this.groupBox7 = new System.Windows.Forms.GroupBox();
+            this.lblOptOutsFound = new System.Windows.Forms.Label();
+            this.label33 = new System.Windows.Forms.Label();
+            this.lblLoading = new System.Windows.Forms.Label();
+            this.btnOptOutRun = new System.Windows.Forms.Button();
+            this.OptOutCSV = new System.Windows.Forms.Button();
+            this.LblOptOutDone = new System.Windows.Forms.Label();
+            this.tabPage9 = new System.Windows.Forms.TabPage();
+            this.groupBox9 = new System.Windows.Forms.GroupBox();
+            this.BTN_GenerateReports = new System.Windows.Forms.Button();
+            this.label44 = new System.Windows.Forms.Label();
             this.openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
-            this.tabControl1.SuspendLayout();
+            this.LB_Campaigns = new System.Windows.Forms.CheckedListBox();
+            this.label38 = new System.Windows.Forms.Label();
+            this.label40 = new System.Windows.Forms.Label();
+            this.FailureReportTab.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.tabPage2.SuspendLayout();
             this.groupBox2.SuspendLayout();
@@ -159,6 +176,11 @@
             this.groupBox6.SuspendLayout();
             this.tabPage7.SuspendLayout();
             this.tabPage8.SuspendLayout();
+            this.groupBox8.SuspendLayout();
+            this.OutOutTab.SuspendLayout();
+            this.groupBox7.SuspendLayout();
+            this.tabPage9.SuspendLayout();
+            this.groupBox9.SuspendLayout();
             this.SuspendLayout();
             // 
             // TBResultsBox
@@ -168,26 +190,28 @@
             this.TBResultsBox.Location = new System.Drawing.Point(17, 148);
             this.TBResultsBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.TBResultsBox.Name = "TBResultsBox";
-            this.TBResultsBox.Size = new System.Drawing.Size(577, 564);
+            this.TBResultsBox.Size = new System.Drawing.Size(774, 564);
             this.TBResultsBox.TabIndex = 1;
             // 
-            // tabControl1
+            // FailureReportTab
             // 
-            this.tabControl1.Controls.Add(this.tabPage1);
-            this.tabControl1.Controls.Add(this.tabPage2);
-            this.tabControl1.Controls.Add(this.tabPage3);
-            this.tabControl1.Controls.Add(this.tabPage4);
-            this.tabControl1.Controls.Add(this.tabPage5);
-            this.tabControl1.Controls.Add(this.tabPage6);
-            this.tabControl1.Controls.Add(this.tabPage7);
-            this.tabControl1.Controls.Add(this.tabPage8);
-            this.tabControl1.Font = new System.Drawing.Font("SimSun", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tabControl1.Location = new System.Drawing.Point(33, 20);
-            this.tabControl1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.tabControl1.Name = "tabControl1";
-            this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(1891, 803);
-            this.tabControl1.TabIndex = 2;
+            this.FailureReportTab.Controls.Add(this.tabPage1);
+            this.FailureReportTab.Controls.Add(this.tabPage2);
+            this.FailureReportTab.Controls.Add(this.tabPage3);
+            this.FailureReportTab.Controls.Add(this.tabPage4);
+            this.FailureReportTab.Controls.Add(this.tabPage5);
+            this.FailureReportTab.Controls.Add(this.tabPage6);
+            this.FailureReportTab.Controls.Add(this.tabPage7);
+            this.FailureReportTab.Controls.Add(this.tabPage8);
+            this.FailureReportTab.Controls.Add(this.OutOutTab);
+            this.FailureReportTab.Controls.Add(this.tabPage9);
+            this.FailureReportTab.Font = new System.Drawing.Font("SimSun", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.FailureReportTab.Location = new System.Drawing.Point(33, 20);
+            this.FailureReportTab.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.FailureReportTab.Name = "FailureReportTab";
+            this.FailureReportTab.SelectedIndex = 0;
+            this.FailureReportTab.Size = new System.Drawing.Size(1891, 803);
+            this.FailureReportTab.TabIndex = 2;
             // 
             // tabPage1
             // 
@@ -241,7 +265,7 @@
             // label27
             // 
             this.label27.AutoSize = true;
-            this.label27.Location = new System.Drawing.Point(610, 115);
+            this.label27.Location = new System.Drawing.Point(821, 115);
             this.label27.Name = "label27";
             this.label27.Size = new System.Drawing.Size(222, 28);
             this.label27.TabIndex = 9;
@@ -260,10 +284,10 @@
             // 
             this.LBContacts.FormattingEnabled = true;
             this.LBContacts.ItemHeight = 28;
-            this.LBContacts.Location = new System.Drawing.Point(854, 148);
+            this.LBContacts.Location = new System.Drawing.Point(1122, 148);
             this.LBContacts.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.LBContacts.Name = "LBContacts";
-            this.LBContacts.Size = new System.Drawing.Size(963, 564);
+            this.LBContacts.Size = new System.Drawing.Size(753, 564);
             this.LBContacts.TabIndex = 5;
             // 
             // CBContactLists
@@ -279,10 +303,10 @@
             // 
             this.LBAccContactLists.FormattingEnabled = true;
             this.LBAccContactLists.ItemHeight = 28;
-            this.LBAccContactLists.Location = new System.Drawing.Point(615, 148);
+            this.LBAccContactLists.Location = new System.Drawing.Point(826, 148);
             this.LBAccContactLists.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.LBAccContactLists.Name = "LBAccContactLists";
-            this.LBAccContactLists.Size = new System.Drawing.Size(215, 564);
+            this.LBAccContactLists.Size = new System.Drawing.Size(256, 564);
             this.LBAccContactLists.TabIndex = 3;
             // 
             // tabPage2
@@ -835,7 +859,7 @@
             this.groupBox4.Size = new System.Drawing.Size(1270, 637);
             this.groupBox4.TabIndex = 3;
             this.groupBox4.TabStop = false;
-            this.groupBox4.Text = "Text to Voice";
+            this.groupBox4.Text = "Email";
             // 
             // label11
             // 
@@ -1317,14 +1341,14 @@
             // tabPage8
             // 
             this.tabPage8.BackColor = System.Drawing.Color.DeepSkyBlue;
-            this.tabPage8.Controls.Add(this.AutoContactLists);
+            this.tabPage8.Controls.Add(this.groupBox8);
+            this.tabPage8.Controls.Add(this.listBox1);
             this.tabPage8.Controls.Add(this.label39);
             this.tabPage8.Controls.Add(this.LBContactLists);
             this.tabPage8.Controls.Add(this.button3);
             this.tabPage8.Controls.Add(this.label32);
             this.tabPage8.Controls.Add(this.TBContactListName);
             this.tabPage8.Controls.Add(this.CreateContactList);
-            this.tabPage8.Controls.Add(this.ContactCSV);
             this.tabPage8.Location = new System.Drawing.Point(4, 39);
             this.tabPage8.Name = "tabPage8";
             this.tabPage8.Padding = new System.Windows.Forms.Padding(3);
@@ -1332,15 +1356,46 @@
             this.tabPage8.TabIndex = 7;
             this.tabPage8.Text = "Misc.";
             // 
+            // groupBox8
+            // 
+            this.groupBox8.BackColor = System.Drawing.Color.LightSkyBlue;
+            this.groupBox8.Controls.Add(this.ContactCSV);
+            this.groupBox8.Controls.Add(this.AutoContactLists);
+            this.groupBox8.Location = new System.Drawing.Point(31, 42);
+            this.groupBox8.Name = "groupBox8";
+            this.groupBox8.Size = new System.Drawing.Size(338, 571);
+            this.groupBox8.TabIndex = 12;
+            this.groupBox8.TabStop = false;
+            this.groupBox8.Text = "Upload All Contacts";
+            // 
+            // ContactCSV
+            // 
+            this.ContactCSV.Location = new System.Drawing.Point(46, 79);
+            this.ContactCSV.Name = "ContactCSV";
+            this.ContactCSV.Size = new System.Drawing.Size(241, 61);
+            this.ContactCSV.TabIndex = 0;
+            this.ContactCSV.Text = "Select CSV";
+            this.ContactCSV.UseVisualStyleBackColor = true;
+            this.ContactCSV.Click += new System.EventHandler(this.ContactCSV_Click);
+            // 
             // AutoContactLists
             // 
-            this.AutoContactLists.Location = new System.Drawing.Point(73, 364);
+            this.AutoContactLists.Location = new System.Drawing.Point(25, 379);
             this.AutoContactLists.Name = "AutoContactLists";
             this.AutoContactLists.Size = new System.Drawing.Size(262, 132);
             this.AutoContactLists.TabIndex = 10;
             this.AutoContactLists.Text = "Auto Create and fill Lists";
             this.AutoContactLists.UseVisualStyleBackColor = true;
             this.AutoContactLists.Click += new System.EventHandler(this.AutoContactLists_Click);
+            // 
+            // listBox1
+            // 
+            this.listBox1.FormattingEnabled = true;
+            this.listBox1.ItemHeight = 29;
+            this.listBox1.Location = new System.Drawing.Point(424, 301);
+            this.listBox1.Name = "listBox1";
+            this.listBox1.Size = new System.Drawing.Size(414, 439);
+            this.listBox1.TabIndex = 11;
             // 
             // label39
             // 
@@ -1372,7 +1427,7 @@
             // label32
             // 
             this.label32.AutoSize = true;
-            this.label32.Location = new System.Drawing.Point(460, 69);
+            this.label32.Location = new System.Drawing.Point(494, 76);
             this.label32.Name = "label32";
             this.label32.Size = new System.Drawing.Size(283, 29);
             this.label32.TabIndex = 3;
@@ -1380,14 +1435,14 @@
             // 
             // TBContactListName
             // 
-            this.TBContactListName.Location = new System.Drawing.Point(414, 101);
+            this.TBContactListName.Location = new System.Drawing.Point(448, 108);
             this.TBContactListName.Name = "TBContactListName";
             this.TBContactListName.Size = new System.Drawing.Size(390, 40);
             this.TBContactListName.TabIndex = 2;
             // 
             // CreateContactList
             // 
-            this.CreateContactList.Location = new System.Drawing.Point(440, 161);
+            this.CreateContactList.Location = new System.Drawing.Point(474, 168);
             this.CreateContactList.Name = "CreateContactList";
             this.CreateContactList.Size = new System.Drawing.Size(334, 61);
             this.CreateContactList.TabIndex = 1;
@@ -1395,15 +1450,154 @@
             this.CreateContactList.UseVisualStyleBackColor = true;
             this.CreateContactList.Click += new System.EventHandler(this.CreateContactList_Click);
             // 
-            // ContactCSV
+            // OutOutTab
             // 
-            this.ContactCSV.Location = new System.Drawing.Point(94, 80);
-            this.ContactCSV.Name = "ContactCSV";
-            this.ContactCSV.Size = new System.Drawing.Size(241, 61);
-            this.ContactCSV.TabIndex = 0;
-            this.ContactCSV.Text = "Select CSV";
-            this.ContactCSV.UseVisualStyleBackColor = true;
-            this.ContactCSV.Click += new System.EventHandler(this.ContactCSV_Click);
+            this.OutOutTab.BackColor = System.Drawing.Color.DeepSkyBlue;
+            this.OutOutTab.Controls.Add(this.groupBox7);
+            this.OutOutTab.Location = new System.Drawing.Point(4, 39);
+            this.OutOutTab.Name = "OutOutTab";
+            this.OutOutTab.Padding = new System.Windows.Forms.Padding(3);
+            this.OutOutTab.Size = new System.Drawing.Size(1883, 760);
+            this.OutOutTab.TabIndex = 8;
+            this.OutOutTab.Text = "Opt-Out";
+            // 
+            // groupBox7
+            // 
+            this.groupBox7.BackColor = System.Drawing.Color.SkyBlue;
+            this.groupBox7.Controls.Add(this.lblOptOutsFound);
+            this.groupBox7.Controls.Add(this.label33);
+            this.groupBox7.Controls.Add(this.lblLoading);
+            this.groupBox7.Controls.Add(this.btnOptOutRun);
+            this.groupBox7.Controls.Add(this.OptOutCSV);
+            this.groupBox7.Controls.Add(this.LblOptOutDone);
+            this.groupBox7.Font = new System.Drawing.Font("SimSun", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBox7.Location = new System.Drawing.Point(32, 33);
+            this.groupBox7.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox7.Name = "groupBox7";
+            this.groupBox7.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox7.Size = new System.Drawing.Size(508, 553);
+            this.groupBox7.TabIndex = 7;
+            this.groupBox7.TabStop = false;
+            this.groupBox7.Text = "Check All Contact Lists for Opt-Out";
+            // 
+            // lblOptOutsFound
+            // 
+            this.lblOptOutsFound.AutoSize = true;
+            this.lblOptOutsFound.BackColor = System.Drawing.Color.SkyBlue;
+            this.lblOptOutsFound.ForeColor = System.Drawing.Color.Crimson;
+            this.lblOptOutsFound.Location = new System.Drawing.Point(332, 454);
+            this.lblOptOutsFound.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblOptOutsFound.Name = "lblOptOutsFound";
+            this.lblOptOutsFound.Size = new System.Drawing.Size(32, 33);
+            this.lblOptOutsFound.TabIndex = 20;
+            this.lblOptOutsFound.Text = "0";
+            // 
+            // label33
+            // 
+            this.label33.AutoSize = true;
+            this.label33.BackColor = System.Drawing.Color.SkyBlue;
+            this.label33.ForeColor = System.Drawing.Color.Blue;
+            this.label33.Location = new System.Drawing.Point(20, 454);
+            this.label33.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label33.Name = "label33";
+            this.label33.Size = new System.Drawing.Size(270, 33);
+            this.label33.TabIndex = 19;
+            this.label33.Text = "Opt-Outs Found:";
+            // 
+            // lblLoading
+            // 
+            this.lblLoading.AutoSize = true;
+            this.lblLoading.BackColor = System.Drawing.Color.SkyBlue;
+            this.lblLoading.ForeColor = System.Drawing.Color.Blue;
+            this.lblLoading.Location = new System.Drawing.Point(155, 249);
+            this.lblLoading.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblLoading.Name = "lblLoading";
+            this.lblLoading.Size = new System.Drawing.Size(185, 33);
+            this.lblLoading.TabIndex = 18;
+            this.lblLoading.Text = "Loading...";
+            // 
+            // btnOptOutRun
+            // 
+            this.btnOptOutRun.Location = new System.Drawing.Point(74, 297);
+            this.btnOptOutRun.Name = "btnOptOutRun";
+            this.btnOptOutRun.Size = new System.Drawing.Size(335, 61);
+            this.btnOptOutRun.TabIndex = 17;
+            this.btnOptOutRun.Text = "Run Opt-Out Check";
+            this.btnOptOutRun.UseVisualStyleBackColor = true;
+            this.btnOptOutRun.Click += new System.EventHandler(this.btnOptOutRun_Click);
+            // 
+            // OptOutCSV
+            // 
+            this.OptOutCSV.Location = new System.Drawing.Point(123, 105);
+            this.OptOutCSV.Name = "OptOutCSV";
+            this.OptOutCSV.Size = new System.Drawing.Size(241, 61);
+            this.OptOutCSV.TabIndex = 16;
+            this.OptOutCSV.Text = "Select CSV";
+            this.OptOutCSV.UseVisualStyleBackColor = true;
+            this.OptOutCSV.Click += new System.EventHandler(this.OptOutCSV_Click);
+            // 
+            // LblOptOutDone
+            // 
+            this.LblOptOutDone.AutoSize = true;
+            this.LblOptOutDone.BackColor = System.Drawing.Color.SkyBlue;
+            this.LblOptOutDone.ForeColor = System.Drawing.Color.ForestGreen;
+            this.LblOptOutDone.Location = new System.Drawing.Point(171, 249);
+            this.LblOptOutDone.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.LblOptOutDone.Name = "LblOptOutDone";
+            this.LblOptOutDone.Size = new System.Drawing.Size(151, 33);
+            this.LblOptOutDone.TabIndex = 15;
+            this.LblOptOutDone.Text = "Complete";
+            // 
+            // tabPage9
+            // 
+            this.tabPage9.BackColor = System.Drawing.Color.DeepSkyBlue;
+            this.tabPage9.Controls.Add(this.groupBox9);
+            this.tabPage9.Location = new System.Drawing.Point(4, 39);
+            this.tabPage9.Name = "tabPage9";
+            this.tabPage9.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage9.Size = new System.Drawing.Size(1883, 760);
+            this.tabPage9.TabIndex = 9;
+            this.tabPage9.Text = "Failure Report";
+            // 
+            // groupBox9
+            // 
+            this.groupBox9.BackColor = System.Drawing.Color.SkyBlue;
+            this.groupBox9.Controls.Add(this.label40);
+            this.groupBox9.Controls.Add(this.label38);
+            this.groupBox9.Controls.Add(this.LB_Campaigns);
+            this.groupBox9.Controls.Add(this.BTN_GenerateReports);
+            this.groupBox9.Controls.Add(this.label44);
+            this.groupBox9.Font = new System.Drawing.Font("SimSun", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBox9.Location = new System.Drawing.Point(502, 33);
+            this.groupBox9.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox9.Name = "groupBox9";
+            this.groupBox9.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox9.Size = new System.Drawing.Size(941, 694);
+            this.groupBox9.TabIndex = 7;
+            this.groupBox9.TabStop = false;
+            this.groupBox9.Text = "Generate Reports";
+            // 
+            // BTN_GenerateReports
+            // 
+            this.BTN_GenerateReports.Location = new System.Drawing.Point(239, 176);
+            this.BTN_GenerateReports.Name = "BTN_GenerateReports";
+            this.BTN_GenerateReports.Size = new System.Drawing.Size(350, 58);
+            this.BTN_GenerateReports.TabIndex = 13;
+            this.BTN_GenerateReports.Text = "Generate Reports";
+            this.BTN_GenerateReports.UseVisualStyleBackColor = true;
+            this.BTN_GenerateReports.Click += new System.EventHandler(this.BTN_GenerateReports_Click);
+            // 
+            // label44
+            // 
+            this.label44.AutoSize = true;
+            this.label44.BackColor = System.Drawing.Color.SkyBlue;
+            this.label44.ForeColor = System.Drawing.Color.ForestGreen;
+            this.label44.Location = new System.Drawing.Point(907, 367);
+            this.label44.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label44.Name = "label44";
+            this.label44.Size = new System.Drawing.Size(100, 33);
+            this.label44.TabIndex = 5;
+            this.label44.Text = "Sent!";
             // 
             // openFileDialog1
             // 
@@ -1411,16 +1605,42 @@
             this.openFileDialog1.Title = "Select CSV:";
             this.openFileDialog1.FileOk += new System.ComponentModel.CancelEventHandler(this.openFileDialog1_FileOk);
             // 
+            // LB_Campaigns
+            // 
+            this.LB_Campaigns.FormattingEnabled = true;
+            this.LB_Campaigns.Location = new System.Drawing.Point(88, 367);
+            this.LB_Campaigns.Name = "LB_Campaigns";
+            this.LB_Campaigns.Size = new System.Drawing.Size(675, 204);
+            this.LB_Campaigns.TabIndex = 14;
+            // 
+            // label38
+            // 
+            this.label38.AutoSize = true;
+            this.label38.Location = new System.Drawing.Point(255, 319);
+            this.label38.Name = "label38";
+            this.label38.Size = new System.Drawing.Size(321, 33);
+            this.label38.TabIndex = 15;
+            this.label38.Text = "Reports Generated:";
+            // 
+            // label40
+            // 
+            this.label40.AutoSize = true;
+            this.label40.Location = new System.Drawing.Point(7, 74);
+            this.label40.Name = "label40";
+            this.label40.Size = new System.Drawing.Size(865, 33);
+            this.label40.TabIndex = 16;
+            this.label40.Text = "Generate Reports for the last 30 days of Campaigns";
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1922, 823);
-            this.Controls.Add(this.tabControl1);
+            this.ClientSize = new System.Drawing.Size(1924, 796);
+            this.Controls.Add(this.FailureReportTab);
             this.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.Name = "MainForm";
             this.Text = "ClickSend API";
-            this.tabControl1.ResumeLayout(false);
+            this.FailureReportTab.ResumeLayout(false);
             this.tabPage1.ResumeLayout(false);
             this.tabPage1.PerformLayout();
             this.tabPage2.ResumeLayout(false);
@@ -1444,13 +1664,20 @@
             this.tabPage7.PerformLayout();
             this.tabPage8.ResumeLayout(false);
             this.tabPage8.PerformLayout();
+            this.groupBox8.ResumeLayout(false);
+            this.OutOutTab.ResumeLayout(false);
+            this.groupBox7.ResumeLayout(false);
+            this.groupBox7.PerformLayout();
+            this.tabPage9.ResumeLayout(false);
+            this.groupBox9.ResumeLayout(false);
+            this.groupBox9.PerformLayout();
             this.ResumeLayout(false);
 
         }
 
         #endregion
         private System.Windows.Forms.ListBox TBResultsBox;
-        private System.Windows.Forms.TabControl tabControl1;
+        private System.Windows.Forms.TabControl FailureReportTab;
         private System.Windows.Forms.TabPage tabPage1;
         private System.Windows.Forms.TabPage tabPage2;
         private System.Windows.Forms.GroupBox groupBox1;
@@ -1565,6 +1792,23 @@
         private System.Windows.Forms.ListBox LBContactLists;
         private System.Windows.Forms.Label label39;
         private System.Windows.Forms.Button AutoContactLists;
+        private System.Windows.Forms.ListBox listBox1;
+        private System.Windows.Forms.TabPage OutOutTab;
+        private System.Windows.Forms.GroupBox groupBox8;
+        private System.Windows.Forms.GroupBox groupBox7;
+        private System.Windows.Forms.Button OptOutCSV;
+        private System.Windows.Forms.Label LblOptOutDone;
+        private System.Windows.Forms.Label lblLoading;
+        private System.Windows.Forms.Button btnOptOutRun;
+        private System.Windows.Forms.Label lblOptOutsFound;
+        private System.Windows.Forms.Label label33;
+        private System.Windows.Forms.TabPage tabPage9;
+        private System.Windows.Forms.GroupBox groupBox9;
+        private System.Windows.Forms.Button BTN_GenerateReports;
+        private System.Windows.Forms.Label label44;
+        private System.Windows.Forms.Label label38;
+        private System.Windows.Forms.CheckedListBox LB_Campaigns;
+        private System.Windows.Forms.Label label40;
     }
 }
 

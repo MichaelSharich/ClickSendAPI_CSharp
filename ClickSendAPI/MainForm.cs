@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.IO;
+using System.Collections.Generic;
 
 //ClickSend
 using IO.ClickSend.ClickSend.Api;
@@ -17,6 +19,12 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 using System.IO;
 using System.Diagnostics;
 using System.Net.NetworkInformation;
+using System.Net.Http;
+using RestSharp;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System.Net;
+using System.Linq.Expressions;
 
 namespace ClickSendAPI
 {
@@ -27,10 +35,27 @@ namespace ClickSendAPI
         public int NumContacts;
     }
 
+    public struct FContactListInfo
+    {
+        public int ListID;
+        public int ContactID;
+        public String PhoneNumber;
+    }
+
     public struct FMMSWithURL
     {
         public MmsMessage InMessage;
         public String InURL;
+    }
+
+    public struct Campaign
+    {
+        public int CampaignID;
+        public string CampaignName;
+        public int TotalSent;
+        public int TotalSuccess;
+        public int TotalFailed;
+        public int FalureRate;
     }
     public partial class MainForm : Form
     {
@@ -47,13 +72,20 @@ namespace ClickSendAPI
         Configuration APIConfig;
 
         FContactListEntry ContactListEntry;
+        FContactListInfo ContactListInfo;
         List<FContactListEntry> AllContactLists;
+        List<FContactListInfo> AllContactListInfo;
         List<Contact> ListContacts;
         Stream CSV;
         Stream TestCSV;
         string StrAccNum;
         int intAccNum;
         bool AccNumIsValid = false;
+        string AddContactResponse;
+
+        List<int> AllAccountContactListIds = new List<int>();
+        List<int> AllCampaignIDs = new List<int>();
+        List<Campaign> AllCampigns = new List<Campaign>();
 
 
         public MainForm()
@@ -71,7 +103,8 @@ namespace ClickSendAPI
             CredPop.Opacity = 0;
             CredPop.Show();
             this.Show();
-            APIConfig = config;
+
+
             AccAPI = new AccountApi(config);
             SMSAPI = new SMSApi(config);
             MMSAPI = new MMSApi(config);
@@ -82,7 +115,9 @@ namespace ClickSendAPI
             SmsCampaignAPI = new SmsCampaignApi(config);
             SubaccountAPI = new SubaccountApi(config);
 
+
             AllContactLists = new List<FContactListEntry>();
+            AllContactListInfo = new List<FContactListInfo>();
             ListContacts = new List<Contact>();
 
             lblSMSError.Visible = false;
@@ -112,6 +147,8 @@ namespace ClickSendAPI
             {
                 AccNumIsValid = false;
             }
+
+            string response = SMSAPI.SmsInboundGet();
         }
 
         private void FillComboBoxes()
@@ -135,13 +172,19 @@ namespace ClickSendAPI
             //Populate Contact information
             string ContactResponse = ContactListAPI.ListsGet();
             ParseResponse(ContactResponse, "ContactList");
-            foreach (FContactListEntry Entry in AllContactLists) {
+            foreach (FContactListEntry Entry in AllContactLists)
+            {
                 LBAccContactLists.Items.Add(Entry.ListID);
                 CBContactLists.Items.Add(Entry.ListID);
                 CBSMSCampContactList.Items.Add(Entry.ListID);
                 CBCustomMMSContacts.Items.Add(Entry.ListID);
-                    }
+            }
 
+        }
+
+        private void OptOutContactByPhone()
+        {
+            int count = AllContactListInfo.Count;
         }
 
         private void btnSendSMS_Click(object sender, EventArgs e)
@@ -151,14 +194,27 @@ namespace ClickSendAPI
                 new SmsMessage(
                     to: TBSMSTo.Text,
                     body: TBSMSBody.Text,
-                    from: "",
+                    from: "+18445722095",
                     source: "sdk",
+                    customString: "SF1234",
+                    country: "US",
                     schedule: 0
+
+
                     )
             };
 
-            var SMSCollesction = new SmsMessageCollection(listOfSMS);
-            string response = SMSAPI.SmsSendPost(SMSCollesction);
+            var SMSCollection = new SmsMessageCollection(listOfSMS);
+            string response = "";
+            try
+            {
+                response = SMSAPI.SmsSendPost(SMSCollection);
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show("Error sending SMS: " + ex.Message);
+                return;
+            }
 
             string GoodResponseCheck = response.Substring(13, 3);
 
@@ -172,6 +228,7 @@ namespace ClickSendAPI
                 lblSMSError.Visible = true;
                 lblSMSSent.Visible = false;
             }
+            OptOutContactByPhone();
         }
 
         private void btnMMSSend_Click(object sender, EventArgs e)
@@ -191,6 +248,8 @@ namespace ClickSendAPI
                 );
 
             ListOfMessages.Add(CurMessage);
+
+
 
             var mmsCollection = new MmsMessageCollection("https://static.wixstatic.com/media/fa14b7_523f47bbf46942ea8084abb8ae8b8636~mv2.jpg/v1/fill/w_1600,h_900,al_c,q_90/file.jpg", ListOfMessages);
             string response = MMSAPI.MmsSendPost(mmsCollection);
@@ -212,7 +271,6 @@ namespace ClickSendAPI
         {
             var ListOfVoiceMessages = new List<VoiceMessage>();
             VoiceMessage CurVM = new VoiceMessage(
-
                 to: TBVoiceTo.Text,
                 body: TBVoiceBody.Text,
                 voice: TBVoiceVoice.Text,
@@ -224,7 +282,7 @@ namespace ClickSendAPI
                 schedule: 0,
                 requireInput: 0,
                 machineDetection: 0
-                );
+            );
 
             if (CHBDetect.Checked)
             {
@@ -237,12 +295,34 @@ namespace ClickSendAPI
 
             ListOfVoiceMessages.Add(CurVM);
 
+            var client = new RestClient("https://developers.clicksend.com/docs/accounts/subaccounts/other/update-subaccount");
+            var request = new RestRequest(Method.PUT);
+
+            request.AddHeader("Content-Type", "application/json");
+            request.AddHeader("Authorization", "Basic jf329jang983ng329gad");
+            request.AddBody(new
+            {
+                apiUsername = "apiUsername",
+                password = "pass",
+                oldPassword = "oldPass",
+                email = "xxx@gmail.com",
+                phoneNumber = "xxx-xxx-xxxx",
+                firstName = "firstName",
+                lastName = "lastName",
+                accessUsers = 1,
+                accessBilling = 1,
+                accessReporting = 1,
+                accessContacts = 1,
+                accessSettings = 1
+            });
+
+            var response = client.Put(request);
+
             var VoiceMessageCollection = new VoiceMessageCollection(ListOfVoiceMessages);
-            string response = VoiceAPI.VoiceSendPost(VoiceMessageCollection);
+            _ = VoiceAPI.VoiceSendPost(VoiceMessageCollection);
 
-            string GoodResponseCheck = response.Substring(13, 3);
-
-            if (GoodResponseCheck.Equals("200"))
+            // Fix: Use the StatusCode property of IRestResponse to check the response status
+            if (response.StatusCode == HttpStatusCode.OK)
             {
                 lblVoiceError.Visible = false;
                 lblVoiceSent.Visible = true;
@@ -378,7 +458,9 @@ namespace ClickSendAPI
                 bool PhoneSet = false;
                 bool CustomSet = false;
 
-                if(ListContacts.Count > 0)
+                FContactListInfo CurContactListInfo = new FContactListInfo();
+
+                if (ListContacts.Count > 0)
                 {
                     ListContacts.Clear();
                 }
@@ -388,6 +470,7 @@ namespace ClickSendAPI
                     if (FNameSet && LNameSet && PhoneSet && CustomSet)
                     {
                         ListContacts.Add(CurContact);
+                        AllContactListInfo.Add(CurContactListInfo);
                         CurContact = new Contact(
                             phoneNumber: "Not Set",
                             custom1: "Not Set",
@@ -411,6 +494,16 @@ namespace ClickSendAPI
                         PhoneSet = false;
                         CustomSet = false;
                     }
+                    if (Line.Contains("\"contact_id\":") && !Line.Contains("\"data\":"))
+                    {
+                        string[] SplitSpace = Line.Split(':');
+                        CurContactListInfo.ContactID = int.Parse(SplitSpace[1]);
+                    }
+                    if (Line.Contains("\"list_id\":") && !Line.Contains("\"data\":"))
+                    {
+                        string[] SplitSpace = Line.Split(':');
+                        CurContactListInfo.ContactID = int.Parse(SplitSpace[1]);
+                    }
                     if (Line.Contains("\"first_name\":") && !Line.Contains("\"data\":"))
                     {
                         string[] SplitSpace = Line.Split(':');
@@ -427,6 +520,7 @@ namespace ClickSendAPI
                     {
                         string[] SplitSpace = Line.Split(':');
                         CurContact.PhoneNumber = SplitSpace[1];
+                        CurContactListInfo.PhoneNumber = SplitSpace[1];
                         PhoneSet = true;
                     }
                     if (Line.Contains("\"custom_1\":"))
@@ -478,7 +572,7 @@ namespace ClickSendAPI
 
         private void btnSMSCampSend_Click(object sender, EventArgs e)
         {
-            if(CBSMSCampContactList.Items.Count > 0 && CBSMSCampContactList.SelectedIndex != 0)
+            if (CBSMSCampContactList.Items.Count > 0 && CBSMSCampContactList.SelectedIndex != 0)
             {
 
             }
@@ -496,7 +590,7 @@ namespace ClickSendAPI
                 listId: Int_ListID,
                 name: TBSMSCampName.Text,
                 body: TBSMSCampBody.Text
-                )) ;
+                ));
         }
 
         private void btnSendCustomMMS_Click(object sender, EventArgs e)
@@ -509,7 +603,7 @@ namespace ClickSendAPI
             var CustomersURLTwo = new List<MmsMessage>();
 
             List<String> URLS = new List<String>();
-            
+
             foreach (Contact CurCon in ListContacts)
             {
                 FMMSWithURL NewEntry = new FMMSWithURL();
@@ -531,7 +625,7 @@ namespace ClickSendAPI
                 CustArr.Add(NewEntry);
             }
 
-            foreach(FMMSWithURL CurSend in CustArr)
+            foreach (FMMSWithURL CurSend in CustArr)
             {
                 if (!URLS.Contains(CurSend.InURL))
                 {
@@ -606,20 +700,20 @@ namespace ClickSendAPI
             string[] Columns = InRow.Split(new char[] { ',' });
 
             string TopDisplay = "";
-            foreach(string str in Columns)
+            foreach (string str in Columns)
             {
                 TopDisplay += str + " - ";
             }
 
             LBSubAccInfo.Items.Add(TopDisplay);
 
-            while(!SR.EndOfStream )
+            while (!SR.EndOfStream)
             {
                 string Row = SR.ReadLine();
                 string[] Split = Row.Split(new char[] { ',' });
 
                 string LineString = "";
-                foreach(string str in Split)
+                foreach (string str in Split)
                 {
                     LineString += str + " - ";
                 }
@@ -675,7 +769,7 @@ namespace ClickSendAPI
             StringBuilder SB = new StringBuilder();
 
             SB.AppendLine("FirstName, Last_Name, Mobile, Email");
-            for(int i = 0; i <= 200000; i++)
+            for (int i = 0; i <= 200000; i++)
             {
                 SB.AppendLine("John, Doe, +1234567890, test@test.com");
             }
@@ -722,11 +816,10 @@ namespace ClickSendAPI
         private void CreateContactList_Click(object sender, EventArgs e)
         {
             string ContactListName = TBContactListName.Text;
-            ContactList contactList = new ContactList( listName: ContactListName);
+            ContactList contactList = new ContactList(listName: ContactListName);
 
             var response = ContactListAPI.ListsPost(contactList);
 
-            var test = 1;
         }
 
         private void AutoContactLists_Click(object sender, EventArgs e)
@@ -752,37 +845,37 @@ namespace ClickSendAPI
             int ContactListNumber = ParseContactListNumber(response);
 
             var AllContacts = new List<Contact>();
-          
-            while (!SR.EndOfStream) {
+
+            while (!SR.EndOfStream)
+            {
                 string InLine = SR.ReadLine();
                 string[] Columns = InLine.Split(',');
-                string[] RemoveHyperLink = Columns[5].Split('"');
-                string HyperLink = RemoveHyperLink[3];
-                HyperLink = HyperLink.Replace("\"", "");
-
-                Columns[2] = Columns[2].Remove(0,1);
-                Columns[2].Trim();
-                Columns[3] = Columns[3].Remove(Columns[3].Length - 1);
-                Columns[3].Replace(" ", "");
 
                 Contact NewContact = new Contact(
-                    phoneNumber: Columns[0],
-                    organizationName: Columns[1],
-                    addressLine1: Columns[2],
-                    addressCity: Columns[3],
-                    custom1: Columns[4],
-                    custom2: HyperLink,
-                    custom3: Columns[6]
+                    phoneNumber: Columns[1],
+                    custom1: Columns[2],
+                    //email: Columns[7],
+                    //addressLine1: Columns[2],
+                    //addressLine2: Columns[3],
+                    //addressCity: Columns[4],
+                    //addressState: Columns[5],
+                    //addressPostalCode: Columns[6],
+                    //addressCountry: Columns[15],
+                    firstName: Columns[0]
+                    //lastName: Columns[1]
+                    //custom2: Columns[1],
+                    //custom3: Columns[2]
                     );
 
-                AllContacts.Add( NewContact );
+                AllContacts.Add(NewContact);
                 try
                 {
-                    var AddContactResponse = ContactAPI.ListsContactsByListIdPost(NewContact, ContactListNumber);
+                    AddContactResponse = ContactAPI.ListsContactsByListIdPost(NewContact, ContactListNumber);
                     ContactsCreated++;
                 }
                 catch (Exception ex)
                 {
+                    listBox1.Items.Add(NewContact.PhoneNumber.ToString() + "\n ");
                     ex.ToString();
                 }
                 if (ContactsCreated >= 20000)
@@ -797,6 +890,282 @@ namespace ClickSendAPI
                     var ContactListResponse = ContactListAPI.ListsPost(NewContactList);
                 }//20K Contacts
             } //SR.EOF
+        }
+
+        private void OptOutCSV_Click(object sender, EventArgs e)
+        {
+            openFileDialog1.ShowDialog();
+        }
+
+        private async void btnOptOutRun_Click(object sender, EventArgs e)
+        {
+
+            var task = GetAllContactListIDs();
+            AllAccountContactListIds = await task;
+
+            var CSVCheck = CheckCSVOptOut();
+            bool Success = await CheckCSVOptOut();
+
+            if (Success)
+            {
+                LblOptOutDone.Visible = true;
+                lblLoading.Visible = false;
+            }
+            else
+            {
+                lblLoading.Text = "Failed";
+            }
+
+            int test = 0;
+        }
+
+
+        public async Task<List<int>> GetAllContactListIDs()
+        {
+            var response = ContactListAPI.ListsGet();
+
+            List<int> ListIds = new List<int>();
+
+            try
+            {
+                var root = JObject.Parse(response);
+                var listArray = root["data"]?["data"] as JArray;
+
+                if (listArray != null)
+                {
+                    foreach (var item in listArray)
+                    {
+                        var listNameToken = item["list_name"];
+                        if (!listNameToken.Value<String>().Equals("Opt-Out List") && !listNameToken.Value<String>().Equals("Messenger"))
+                        {
+                            var listIdToken = item["list_id"];
+                            ListIds.Add(listIdToken.Value<int>());
+                        }
+                    }
+                }
+            }
+            catch (JsonReaderException ex)
+            {
+                Console.WriteLine("Error parsing JSON: " + ex.Message);
+            }
+
+            return ListIds;
+        }
+
+        public async Task<bool> CheckCSVOptOut()
+        {
+            try
+            {
+                CSV = openFileDialog1.OpenFile();
+                if (!CSV.CanRead) { return false; }
+                StreamReader SR = new StreamReader(CSV);
+
+                List<String> OptOutNumbers = new List<String>();
+                int OptOutsFound = 0;
+
+                while (!SR.EndOfStream)
+                {
+                    String InLine = SR.ReadLine();
+                    OptOutNumbers.Add(InLine);
+
+                }
+
+                foreach (int ListId in AllAccountContactListIds)
+                {
+                    var response = ContactAPI.ListsContactsByListIdGet(ListId);
+
+                    var root = JObject.Parse(response);
+                    var listArray = root["data"]?["data"] as JArray;
+
+                    if (listArray != null)
+                    {
+                        foreach (var item in listArray)
+                        {
+                            var listNameToken = item["phone_number"];
+
+                            foreach (string OptOutNum in OptOutNumbers)
+                            {
+                                String ListPhoneNumber = listNameToken.Value<String>();
+
+                                if (ListPhoneNumber.Equals(OptOutNum))
+                                {
+                                    //Opt out contact
+                                    var contactIdToken = item["contact_id"];
+                                    int ContactId = contactIdToken.Value<int>();
+                                    var optOutResponse = ContactAPI.ListsContactsByListIdAndContactIdDelete(ListId, ContactId);
+                                    OptOutsFound++;
+                                    lblOptOutsFound.Text = OptOutsFound.ToString();
+                                }
+
+                            }
+
+                        }
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error reading file: " + ex.Message);
+                return false;
+            }
+            return true;
+        }
+
+        private async void BTN_GenerateReports_Click(object sender, EventArgs e)
+        {
+            var task = GetAllCampaignIDs();
+            AllAccountContactListIds = await task;
+
+            int delayInMilliseconds = 5000;
+
+            foreach (var id in AllAccountContactListIds)
+            {
+
+                string query = "custom_string:Campaign ID: " + id + ",status:failed";
+                LB_Campaigns.Items.Add(id);
+                int TotalFailed = 0;
+
+                var response = "";
+                try
+                {
+
+                    response = SMSAPI.SmsHistoryGet(q: query, limit: 100);
+
+                }
+                catch (Exception ex)
+                {
+                    await Task.Delay(delayInMilliseconds);
+                }
+                var root = JObject.Parse(response);
+
+                var dataObject = root["data"];
+
+                if (dataObject != null)
+                {
+                    var lastPage = dataObject["last_page"];
+
+                    var intLastPage = lastPage.Value<int>();
+
+                    for (int i = 1; i <= intLastPage; i++)
+                    {
+                        var HistoryResponse = "";
+                        try
+                        {
+                            HistoryResponse = SMSAPI.SmsHistoryGet(q: query, limit: 100, page: i);
+
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine("Page fetch issue - retrying");
+
+                            await Task.Delay(delayInMilliseconds);
+                        }
+
+                        if (HistoryResponse != null)
+                        {
+                            var histroot = JObject.Parse(HistoryResponse);
+                            var listArray = histroot["data"]?["data"] as JArray;
+
+                            if (listArray != null)
+                            {
+                                foreach (var item in listArray)
+                                {
+                                    var statusToken = item["status"];
+                                    String Status = statusToken.Value<String>();
+
+                                    if (Status.Equals("Failed"))
+                                    {
+                                        TotalFailed++;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    Campaign campaign = new Campaign();
+                    foreach (Campaign CurCamp in AllCampigns)
+                    {
+                        if (CurCamp.CampaignID == id)
+                        {
+                            campaign.CampaignID = id;
+                            campaign.CampaignName = CurCamp.CampaignName;
+                            campaign.TotalFailed = TotalFailed;
+                            campaign.TotalSent = CurCamp.TotalSent;
+                            campaign.TotalSuccess = CurCamp.TotalSent - TotalFailed;
+                        }
+                    }
+
+                    string StrCampID = id.ToString();
+                    string filepath = StrCampID + " - " + campaign.CampaignName + "- Export.csv";
+
+                    if (!File.Exists(filepath))
+                    {
+                        //Create .csv for all campaigns
+                        var csvBuilder = new StringBuilder();
+
+                        // Add the header row
+                        csvBuilder.AppendLine("Campaign ID,Total Failed ,Total Success");
+
+                        // Add a layer of safety for data containing commas
+                        csvBuilder.AppendLine($"{campaign.CampaignID},\"{EscapeCsvField(campaign.TotalFailed.ToString())}\",{campaign.TotalSuccess}");
+
+                        File.WriteAllText(filepath, csvBuilder.ToString());
+                        Console.WriteLine($"Successfully created CSV at: {Path.GetFullPath(filepath)}");
+                    }
+                }
+            }
+        }
+
+        public async Task<List<int>> GetAllCampaignIDs()
+        {
+            List<int> AllIDs = new List<int>();
+
+            DateTime currentTime = DateTime.UtcNow;
+            long unixTime = ((DateTimeOffset)currentTime).ToUnixTimeSeconds();
+
+            long ThirtyDays = unixTime - 1209600;
+
+            var response = SmsCampaignAPI.SmsCampaignsGet(limit: 70);
+
+            var root = JObject.Parse(response);
+            var listArray = root["data"]?["data"] as JArray;
+
+            if (listArray != null)
+            {
+                foreach (var item in listArray)
+                {
+                    AllCampigns.Add(new Campaign
+                    {
+                        CampaignID = item["sms_campaign_id"].Value<int>(),
+                        CampaignName = item["name"].Value<string>(),
+                        TotalSent = item["_total_count"].Value<int>(),
+                    });
+                    var ListNameToken = item["sms_campaign_id"];
+                    var TimeStampToken = item["date_added"];
+                    var CampaignName = item["name"];
+
+                    long TimeStamp = TimeStampToken.Value<long>();
+
+                    if (TimeStamp >= ThirtyDays)
+                    {
+                        AllIDs.Add(ListNameToken.Value<int>());
+                    }
+
+                }
+            }
+            return AllIDs;
+        }
+
+
+        public static string EscapeCsvField(string field)
+        {
+            // To escape a double-quote, you replace it with two double-quotes
+            if (field.Contains("\""))
+            {
+                field = field.Replace("\"", "\"\"");
+            }
+            return field;
         }
     }
 }
